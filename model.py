@@ -15,26 +15,41 @@ class HyperConnections(nn.Module):
         pass
 
 class HyperConnectionBlock(nn.Module): 
-    def __init__(self, n_residual_streams, layer_type):
+    def __init__(self, n_residual_streams, layer_type, layer_normalization=True):
         super().__init__()
         self.n_residual_streams = n_residual_streams
+        self.layer_normalization = layer_normalization
         self.alphas = nn.Parameter(torch.rand(n_residual_streams, 3)) # generate nx3 alpha learnable scalars
         self.betas = nn.Parameter(torch.rand(n_residual_streams)) # generate n beta learnable scalars
+        self.create_n_streams = CreateNStreams(n_residual_streams)
         if layer_type == "vit":
             self.layer = ViT()
         else:
             self.layer = FFN()
 
-        
-
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         # the paper describes these as 
-        pass
+        h = self.create_n_streams(x)
+        output = self._hyperconnections(h)
+        return output
+
+    def _hyperconnections(self, H):
+        A_m = self.alphas[:,0] # break out first column
+        A_r = self.alphas[:,1:] # get rest of the columns
+
+        layer_input = H.T @ A_m
+        if self.layer_normalization:
+            layer_input = torch.layer_norm(layer_input)
+
+        layer_output = self.betas.T @ (self.layer(layer_input).T)
+        H_prime = A_r.T @ H
+        
+        return layer_output + H_prime
 
 
 # this exists to break the input into multiple steams 
 # I think a 1x1 conv would work well here
-class CreateStreams(nn.Module):
+class CreateNStreams(nn.Module):
     def __init__(self, n_residual_streams):
         super().__init__()
         self.n_residual_streams = n_residual_streams
