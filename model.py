@@ -37,12 +37,12 @@ class HyperConnectionBlock(nn.Module):
         A_m = self.alphas[:,0] # break out first column
         A_r = self.alphas[:,1:] # get rest of the columns
 
-        layer_input = H.T @ A_m
+        layer_input = (H.T * A_m).sum()
         if self.layer_normalization:
             layer_input = torch.layer_norm(layer_input)
 
-        layer_output = self.betas.T @ (self.layer(layer_input).T)
-        H_prime = A_r.T @ H
+        layer_output = self.layer(layer_input) * self.betas
+        H_prime = H * A_r
         
         return layer_output + H_prime
 
