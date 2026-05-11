@@ -1,21 +1,28 @@
 import torch
 from torch import nn
-from transformer import ViT
+from ViT import Transformer, ViTEmbeddings
 
 # NOTES
 # I want connections to be per stream and have the model iterate through each stream
 
 class HyperConnections(nn.Module):
-    def __init__(self, n_residual_streams):
+    def __init__(self, n_residual_streams, n_classes, image_size, patch_size, channels, dim, pool="cls"):
         super().__init__()
         self.n_residual_streams = n_residual_streams
+        self.embedding_layer = ViTEmbeddings(image_size, patch_size, channels, dim, pool="cls")
+        # TODO: Update the default args below, these are just placeholders
+        self.hyperconnection_block = HyperConnectionBlock(n_residual_streams, dim, depth=4, heads=8, dim_head=64, mlp_dim=12, layer_type="transformer",)
+        self.mlp = nn.Linear(dim, n_classes)
 
     def forward(self, x):
+        x = self.embedding_layer(x)
+        x = self.hyperconnection_block(x)
+        x = self.mlp(x)
+        return x
 
-        pass
 
 class HyperConnectionBlock(nn.Module): 
-    def __init__(self, n_residual_streams, layer_type, layer_normalization=True):
+    def __init__(self, n_residual_streams, dim, depth, heads, dim_head, mlp_dim, layer_type, layer_normalization=True):
         super().__init__()
         self.n_residual_streams = n_residual_streams
         self.layer_normalization = layer_normalization
@@ -23,7 +30,7 @@ class HyperConnectionBlock(nn.Module):
         self.betas = nn.Parameter(torch.rand(n_residual_streams)) # generate n beta learnable scalars
         self.create_n_streams = CreateNStreams(n_residual_streams)
         if layer_type == "vit":
-            self.layer = ViT()
+            self.layer = Transformer(dim, depth, heads, dim_head, mlp_dim)
         else:
             self.layer = FFN()
 
@@ -47,7 +54,7 @@ class HyperConnectionBlock(nn.Module):
         H_prime = (A_r.unsqueeze(0) * H.unsqueeze(0)).sum(dim=1)
         
         return layer_output + H_prime.T
-
+    
 
 # this exists to break the input into multiple steams 
 # I think a 1x1 conv would work well here
