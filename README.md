@@ -24,9 +24,9 @@ To kick off training you can run<br>
 ```uv run main.py```
 
 # Citation 
-Hyper-Connections Paper [Link](https://arxiv.org/abs/2409.19606)
+Hyper-Connections Paper [Link](https://arxiv.org/abs/2409.19606)<br>
 Vision Transformers (ViT) Link ["An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale"](https://arxiv.org/abs/2010.11929) <br>
-
+lucidrains Vision Transformer Implementation [Github Link](https://github.com/lucidrains/vit-pytorch)
 
 ```bibtex
 @article{zhu2024hyper,
@@ -36,10 +36,21 @@ Vision Transformers (ViT) Link ["An Image is Worth 16x16 Words: Transformers for
   year={2024}
 }
 ```
-
+```
 @article{dosovitskiy2020image,
   title={An image is worth 16x16 words: Transformers for image recognition at scale},
   author={Dosovitskiy, Alexey and Beyer, Lucas and Kolesnikov, Alexander and Weissenborn, Dirk and Zhai, Xiaohua and Unterthiner, Thomas and Dehghani, Mostafa and Minderer, Matthias and Heigold, Georg and Gelly, Sylvain and others},
   journal={arXiv preprint arXiv:2010.11929},
   year={2020}
 }
+```
+```
+@misc{Wang2026lucidrains,
+	author = {Wang, Phil and Ankner, Zack and Kwon, Yonghye and {murufeng} and Moryossef, Amit and (), Minh-Long Luu and Sastry, Srikumar and Walton, Steven and {roydenwa} and Hassani, Ali and Lukin, Artem and sameeh, Baraa and Mazuz, Eyal and KP, Harikrishna and {JacobLinCool} and Chou, Jason and Tow, Jonathan and Kundert, Kale and Truong, Loc and Russell, Ryan and MAL, SOUMYADIP and {umbertov} and Tu, Zhengzhong and Mishra, Aditya and {Andrés} and {shabie}},
+	year = {2026},
+	month = {may 1},
+	title = {lucidrains/vit-pytorch},
+	url = {https://github.com/lucidrains/vit-pytorch},
+	howpublished = {https://github.com/lucidrains/vit-pytorch},
+}
+```
